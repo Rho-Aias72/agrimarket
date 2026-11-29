@@ -1,0 +1,21 @@
+# ==========================================================
+# Archivos y carpetas que Git NO debe subir al repositorio
+# ==========================================================
+
+# Configuración local y credenciales
+.env
+
+# Registros generados durante las pruebas
+*.log
+
+# Archivos del sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Configuración personal de los editores
+.vscode/
+.idea/
+
+# Dependencias (si en el futuro se usa npm)
+node_modules/
