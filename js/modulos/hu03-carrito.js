@@ -1,25 +1,10 @@
-/*
- * AgriMarket – Módulo HU-03: Carrito de compras
- *
- * Historia de usuario:
- *   Como comprador, quiero agregar productos a un carrito y ver el total a pagar,
- *   para organizar mi pedido antes de confirmarlo.
- *
- * Qué hace este módulo:
- *   1. Agrega el botón "Agregar al carrito" a cada producto.
- *   2. Muestra en el encabezado cuántas unidades hay en el carrito.
- *   3. Abre un panel con cada producto, su cantidad (+ / −), su subtotal y el total.
- *   4. No permite agregar más unidades que las disponibles.
- *   5. Guarda el carrito en el navegador (localStorage) para no perderlo al recargar.
- */
 (function () {
   'use strict';
 
   const CLAVE = 'agrimarket.carrito';
   const crear = AgriMarket.crearElemento;
-  let carrito = leerCarrito(); // { idProducto: cantidad }
+  let carrito = leerCarrito();
 
-  // ---------- 5. Guardar y leer el carrito ----------
   function leerCarrito() {
     try {
       const guardado = JSON.parse(localStorage.getItem(CLAVE));
@@ -33,11 +18,9 @@
     try {
       localStorage.setItem(CLAVE, JSON.stringify(carrito));
     } catch (error) {
-      // Si el navegador no permite guardar, el carrito sigue funcionando en memoria
     }
   }
 
-  // ---------- Estilos propios del módulo ----------
   const estilos = document.createElement('style');
   estilos.textContent = [
     '.tarjeta__pie { padding: 0 16px 16px; }',
@@ -63,7 +46,6 @@
   ].join('\n');
   document.head.appendChild(estilos);
 
-  // ---------- 2. Botón del carrito en el encabezado ----------
   const botonCarrito = crear('button', 'boton boton--claro');
   botonCarrito.type = 'button';
   botonCarrito.setAttribute('aria-controls', 'panel-carrito');
@@ -73,7 +55,6 @@
   botonCarrito.appendChild(contador);
   document.getElementById('zona-acciones').appendChild(botonCarrito);
 
-  // ---------- 3. Panel lateral del carrito ----------
   const fondo = crear('div', 'fondo-carrito');
   fondo.hidden = true;
 
@@ -118,12 +99,10 @@
     temporizadorAviso = setTimeout(function () { aviso.hidden = true; }, 2200);
   }
 
-  // ---------- Lógica del carrito ----------
   function unidadesEnCarrito() {
     return Object.keys(carrito).reduce(function (suma, id) { return suma + carrito[id]; }, 0);
   }
 
-  // 1 y 4. Agregar una unidad sin superar las disponibles
   function agregar(id) {
     const producto = AgriMarket.obtenerProducto(id);
     if (!producto) return;
@@ -178,7 +157,6 @@
     return item;
   }
 
-  // 3. Dibujar el contenido del panel y calcular el total
   function dibujarPanel() {
     listaItems.replaceChildren();
     let total = 0;
@@ -243,7 +221,6 @@
     mensaje.hidden = false;
   });
 
-  // ---------- 1. Botón "Agregar al carrito" en cada tarjeta ----------
   function agregarBotones() {
     AgriMarket.obtenerTarjetas().forEach(function (tarjeta) {
       if (tarjeta.querySelector('.boton-agregar')) return;
