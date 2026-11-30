@@ -1,18 +1,3 @@
-/*
- * AgriMarket – Módulo HU-04: Publicar un producto (productor)
- *
- * Historia de usuario:
- *   Como productor campesino, quiero publicar un producto con su precio y la
- *   cantidad disponible, para ofrecerlo directamente a los compradores.
- *
- * Qué hace este módulo:
- *   1. Agrega el botón "Publicar producto" en el encabezado, que muestra un formulario.
- *   2. Valida los datos: todos los campos son obligatorios, el precio debe ser
- *      mayor que 0 y la cantidad un número entero mayor o igual a 0.
- *   3. Agrega el producto al catálogo de inmediato y muestra una confirmación.
- *   4. Guarda los productos publicados en el navegador (localStorage) para que
- *      no se pierdan al recargar la página.
- */
 (function () {
   'use strict';
 
@@ -30,7 +15,6 @@
   };
   const crear = AgriMarket.crearElemento;
 
-  // ---------- 4. Productos publicados antes (se cargan antes del primer dibujo) ----------
   function leerPublicados() {
     try {
       const datos = JSON.parse(localStorage.getItem(CLAVE));
@@ -44,7 +28,6 @@
     try {
       localStorage.setItem(CLAVE, JSON.stringify(lista));
     } catch (error) {
-      // Si el navegador no permite guardar, el producto queda solo hasta recargar
     }
   }
 
@@ -52,7 +35,6 @@
     return AgriMarket.agregarProducto(producto, { renderizar: false });
   });
 
-  // ---------- Estilos propios del módulo ----------
   const estilos = document.createElement('style');
   estilos.textContent = [
     '.publicar { margin-bottom: 20px; padding: 20px; border: 1px solid var(--borde); border-radius: var(--radio); background: #fff; box-shadow: var(--sombra); }',
@@ -70,7 +52,6 @@
   ].join('\n');
   document.head.appendChild(estilos);
 
-  // ---------- 1. Botón del encabezado y formulario ----------
   const botonAbrir = crear('button', 'boton boton--claro', '+ Publicar producto');
   botonAbrir.type = 'button';
   botonAbrir.setAttribute('aria-controls', 'publicar-producto');
@@ -150,7 +131,6 @@
   seccion.append(titulo, descripcion, formulario, confirmacion);
   document.querySelector('.presentacion').insertAdjacentElement('afterend', seccion);
 
-  // ---------- 2. Validación ----------
   function mostrarError(control, texto) {
     document.getElementById(control.id + '-error').textContent = texto;
     control.classList.toggle('campo--invalido', Boolean(texto));
@@ -183,7 +163,6 @@
     return { datos: datos, valido: claves.length === 0, primerError: claves[0] };
   }
 
-  // ---------- 3. Publicar ----------
   formulario.addEventListener('submit', function (evento) {
     evento.preventDefault();
     confirmacion.hidden = true;
@@ -209,7 +188,6 @@
     if (tarjeta) tarjeta.classList.add('tarjeta--nueva');
   });
 
-  // ---------- Abrir y cerrar el formulario ----------
   function abrir() {
     seccion.hidden = false;
     confirmacion.hidden = true;
@@ -233,7 +211,6 @@
   });
   botonCancelar.addEventListener('click', cerrar);
 
-  // Distintivo "Publicado por ti" en las tarjetas de los productos publicados
   document.addEventListener('catalogo:renderizado', function () {
     AgriMarket.obtenerTarjetas().forEach(function (tarjeta) {
       const producto = AgriMarket.obtenerProducto(tarjeta.dataset.id);

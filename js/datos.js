@@ -1,7 +1,3 @@
-/*
- * AgriMarket – Datos de ejemplo del catálogo (versión 1.0)
- * En una versión futura estos datos vendrán de una base de datos.
- */
 const PRODUCTOS_INICIALES = [
   { id: 1, nombre: 'Mango de azúcar', categoria: 'Frutas', precio: 4500, unidad: 'kg', productor: 'Finca La Esperanza', municipio: 'Espinal, Tolima', stock: 120, icono: '🥭' },
   { id: 2, nombre: 'Aguacate Hass', categoria: 'Frutas', precio: 7800, unidad: 'kg', productor: 'Finca Los Guaduales', municipio: 'Salamina, Caldas', stock: 80, icono: '🥑' },

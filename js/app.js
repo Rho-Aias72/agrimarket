@@ -1,10 +1,3 @@
-/*
- * AgriMarket – Lógica principal del catálogo (versión 1.0)
- *
- * Dibuja el catálogo de productos campesinos y expone el objeto global
- * "AgriMarket" para que las nuevas funcionalidades se agreguen como módulos,
- * sin modificar este archivo.
- */
 (function () {
   'use strict';
 
@@ -14,7 +7,6 @@
     maximumFractionDigits: 0
   });
 
-  // Copia de trabajo de los productos (el arreglo original no se modifica)
   const productos = PRODUCTOS_INICIALES.map(function (producto) {
     return Object.assign({}, producto);
   });
@@ -27,7 +19,6 @@
     return formatoPesos.format(valor);
   }
 
-  // Crea un elemento HTML con su clase y su texto (el texto nunca se interpreta como HTML)
   function crearElemento(etiqueta, clase, texto) {
     const elemento = document.createElement(etiqueta);
     if (clase) elemento.className = clase;
@@ -72,7 +63,6 @@
     });
   }
 
-  // Muestra "13 productos disponibles" o "Mostrando X de Y productos"
   function actualizarResumen() {
     const tarjetas = obtenerTarjetas();
     const visibles = tarjetas.filter(function (tarjeta) { return !estaOculta(tarjeta); }).length;
@@ -89,13 +79,12 @@
     });
     catalogo.replaceChildren(fragmento);
     actualizarResumen();
-    // Aviso para que los módulos reaccionen cada vez que el catálogo se dibuja
+
     document.dispatchEvent(new CustomEvent('catalogo:renderizado', {
       detail: { total: productos.length }
     }));
   }
 
-  // Oculta o muestra una tarjeta por un motivo (búsqueda, categoría, etc.)
   function alternarVisibilidad(tarjeta, motivo, ocultar) {
     tarjeta.classList.toggle('oculta-' + motivo, Boolean(ocultar));
   }
@@ -104,7 +93,6 @@
     return productos.find(function (producto) { return producto.id === Number(id); });
   }
 
-  // Agrega un producto nuevo; por defecto vuelve a dibujar el catálogo
   function agregarProducto(datos, opciones) {
     const siguienteId = productos.reduce(function (maximo, p) { return Math.max(maximo, p.id); }, 0) + 1;
     const idLibre = datos.id && !obtenerProducto(datos.id) ? Number(datos.id) : siguienteId;
@@ -114,7 +102,6 @@
     return producto;
   }
 
-  // API pública para los módulos de AgriMarket
   window.AgriMarket = {
     version: '1.0',
     obtenerProductos: function () { return productos.slice(); },
