@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const CLAVE = 'agrimarket.productosPublicados';
+  const CLAVE = 'agrimarket.misPublicaciones';
   const CATEGORIAS = ['Frutas', 'Verduras', 'Tubérculos', 'Granos y café', 'Lácteos', 'Miel y panela', 'Otros'];
   const UNIDADES = ['kg', 'libra', 'unidad', 'docena', 'atado', 'litro', 'frasco 500 g'];
   const ICONOS = {
@@ -15,7 +15,7 @@
   };
   const crear = AgriMarket.crearElemento;
 
-  function leerPublicados() {
+  function leerPropios() {
     try {
       const datos = JSON.parse(localStorage.getItem(CLAVE));
       return Array.isArray(datos) ? datos : [];
@@ -24,16 +24,14 @@
     }
   }
 
-  function guardarPublicados(lista) {
+  function guardarPropios(lista) {
     try {
       localStorage.setItem(CLAVE, JSON.stringify(lista));
     } catch (error) {
     }
   }
 
-  const publicados = leerPublicados().map(function (producto) {
-    return AgriMarket.agregarProducto(producto, { renderizar: false });
-  });
+  const propios = leerPropios();
 
   const estilos = document.createElement('style');
   estilos.textContent = [
@@ -46,6 +44,7 @@
     '.campo__error { min-height: 1.2em; color: var(--alerta); font-size: .8rem; }',
     '.campo .campo--invalido { border-color: var(--alerta); }',
     '.publicar__confirmacion { margin: 14px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--verde-claro); color: var(--verde-oscuro); font-weight: 600; }',
+    '.publicar__confirmacion--error { background: #ffebee; color: var(--alerta); }',
     '.distintivo-publicado { align-self: flex-start; padding: 2px 10px; border-radius: 999px; background: #fff3e0; color: #b23c00; font-size: .72rem; font-weight: 700; }',
     '.tarjeta--nueva { animation: resaltar-nueva 1.4s ease-out 2; }',
     '@keyframes resaltar-nueva { from { box-shadow: 0 0 0 0 rgba(67, 160, 71, .6); } to { box-shadow: 0 0 0 16px rgba(67, 160, 71, 0); } }'
@@ -65,7 +64,7 @@
   const titulo = crear('h2', '', 'Publicar un producto');
   titulo.id = 'titulo-publicar';
   const descripcion = crear('p', 'publicar__descripcion',
-    'Completa los datos de tu cosecha. El producto aparecerá de inmediato en el catálogo.');
+    'Completa los datos de tu cosecha. El producto aparecerá de inmediato en el catálogo de todos los compradores.');
 
   const formulario = document.createElement('form');
   formulario.className = 'publicar__formulario';
@@ -172,21 +171,49 @@
       return;
     }
 
-    const producto = AgriMarket.agregarProducto(Object.assign({}, resultado.datos, {
+    botonPublicar.disabled = true;
+    AgriMarket.publicarProducto(Object.assign({}, resultado.datos, {
       precio: Math.round(resultado.datos.precio),
-      icono: ICONOS[resultado.datos.categoria] || '🧺',
-      publicado: true
-    }));
-    publicados.push(producto);
-    guardarPublicados(publicados);
+      icono: ICONOS[resultado.datos.categoria] || '🧺'
+    })).then(function (producto) {
+      propios.push(producto.id);
+      guardarPropios(propios);
+      marcarPropios();
 
-    formulario.reset();
-    confirmacion.textContent = '“' + producto.nombre + '” se publicó en el catálogo.';
-    confirmacion.hidden = false;
+      formulario.reset();
+      mostrarMensaje('“' + producto.nombre + '” se publicó en el catálogo.', false);
 
-    const tarjeta = document.querySelector('.tarjeta[data-id="' + producto.id + '"]');
-    if (tarjeta) tarjeta.classList.add('tarjeta--nueva');
+      const tarjeta = document.querySelector('.tarjeta[data-id="' + producto.id + '"]');
+      if (tarjeta) tarjeta.classList.add('tarjeta--nueva');
+    }).catch(function (error) {
+      const errores = error.errores || {};
+      const claves = Object.keys(errores).filter(function (clave) { return campos[clave]; });
+      if (claves.length > 0) {
+        claves.forEach(function (clave) { mostrarError(campos[clave], errores[clave]); });
+        campos[claves[0]].focus();
+        return;
+      }
+      mostrarMensaje(errores.general ||
+        'No se pudo publicar el producto. Verifica que el servidor de AgriMarket esté en ejecución.', true);
+    }).finally(function () {
+      botonPublicar.disabled = false;
+    });
   });
+
+  function mostrarMensaje(texto, esError) {
+    confirmacion.textContent = texto;
+    confirmacion.classList.toggle('publicar__confirmacion--error', esError);
+    confirmacion.hidden = false;
+  }
+
+  function marcarPropios() {
+    AgriMarket.obtenerTarjetas().forEach(function (tarjeta) {
+      const esPropio = propios.indexOf(Number(tarjeta.dataset.id)) !== -1;
+      if (esPropio && !tarjeta.querySelector('.distintivo-publicado')) {
+        tarjeta.querySelector('.tarjeta__cuerpo').prepend(crear('span', 'distintivo-publicado', 'Publicado por ti'));
+      }
+    });
+  }
 
   function abrir() {
     seccion.hidden = false;
@@ -211,12 +238,5 @@
   });
   botonCancelar.addEventListener('click', cerrar);
 
-  document.addEventListener('catalogo:renderizado', function () {
-    AgriMarket.obtenerTarjetas().forEach(function (tarjeta) {
-      const producto = AgriMarket.obtenerProducto(tarjeta.dataset.id);
-      if (producto && producto.publicado && !tarjeta.querySelector('.distintivo-publicado')) {
-        tarjeta.querySelector('.tarjeta__cuerpo').prepend(crear('span', 'distintivo-publicado', 'Publicado por ti'));
-      }
-    });
-  });
+  document.addEventListener('catalogo:renderizado', marcarPropios);
 })();

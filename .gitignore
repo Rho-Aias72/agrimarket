@@ -10,3 +10,7 @@ desktop.ini
 .idea/
 
 node_modules/
+
+.venv/
+__pycache__/
+backend/*.db

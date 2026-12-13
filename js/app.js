@@ -1,15 +1,15 @@
 (function () {
   'use strict';
 
+  const API_PRODUCTOS = '/api/productos';
+
   const formatoPesos = new Intl.NumberFormat('es-CO', {
     style: 'currency',
     currency: 'COP',
     maximumFractionDigits: 0
   });
 
-  const productos = PRODUCTOS_INICIALES.map(function (producto) {
-    return Object.assign({}, producto);
-  });
+  const productos = [];
 
   const catalogo = document.getElementById('catalogo');
   const resumen = document.getElementById('resumen-catalogo');
@@ -102,11 +102,50 @@
     return producto;
   }
 
+  function cargarProductos() {
+    return fetch(API_PRODUCTOS)
+      .then(function (respuesta) {
+        if (!respuesta.ok) throw new Error('Error ' + respuesta.status + ' al consultar el catálogo');
+        return respuesta.json();
+      })
+      .then(function (lista) {
+        productos.length = 0;
+        lista.forEach(function (producto) { productos.push(producto); });
+      });
+  }
+
+  function publicarProducto(datos) {
+    return fetch(API_PRODUCTOS, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos)
+    }).then(function (respuesta) {
+      return respuesta.json().then(function (cuerpo) {
+        if (!respuesta.ok) {
+          const error = new Error('El servidor rechazó el producto');
+          error.errores = cuerpo.errores || {};
+          throw error;
+        }
+        productos.push(cuerpo);
+        renderizarCatalogo();
+        return cuerpo;
+      });
+    });
+  }
+
+  function iniciar() {
+    resumen.textContent = 'Cargando productos...';
+    cargarProductos().then(renderizarCatalogo, function () {
+      resumen.textContent = 'No fue posible cargar el catálogo. Verifica que el servidor de AgriMarket esté en ejecución.';
+    });
+  }
+
   window.AgriMarket = {
-    version: '1.0',
+    version: '2.0',
     obtenerProductos: function () { return productos.slice(); },
     obtenerProducto: obtenerProducto,
     agregarProducto: agregarProducto,
+    publicarProducto: publicarProducto,
     obtenerTarjetas: obtenerTarjetas,
     alternarVisibilidad: alternarVisibilidad,
     actualizarResumen: actualizarResumen,
@@ -115,5 +154,5 @@
     crearElemento: crearElemento
   };
 
-  document.addEventListener('DOMContentLoaded', renderizarCatalogo);
+  document.addEventListener('DOMContentLoaded', iniciar);
 })();
